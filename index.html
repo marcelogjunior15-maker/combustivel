@@ -11,83 +11,366 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Combustível">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
   :root{
-    --bg:#f4f6f5; --card:#fff; --ink:#18201e; --muted:#66706d; --line:#e2e6e4;
-    --accent:#0f766e; --accent-ink:#fff; --accent-soft:#e3f2ef; --danger:#b42318;
-    --gasolina:#d97706; --etanol:#16a34a; --gnv:#2563eb; --diesel:#57534e;
-    --radius:14px;
+    --bg:#f1f5f4;
+    --card:#ffffff;
+    --ink:#0f172a;
+    --muted:#64748b;
+    --line:#e2e8f0;
+    --input-bg:#f8fafc;
+    --accent:#0f766e;
+    --accent-dark:#115e59;
+    --accent-ink:#ffffff;
+    --accent-soft:#ccfbf1;
+    --accent-text:#0f766e;
+    --danger:#dc2626;
+    --danger-soft:#fef2f2;
+    --gasolina:#f59e0b;
+    --etanol:#10b981;
+    --gnv:#3b82f6;
+    --diesel:#64748b;
+    --radius:18px;
+    --shadow:0 4px 20px -2px rgba(15, 23, 42, 0.05), 0 1px 3px rgba(15, 23, 42, 0.03);
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{margin:0;background:var(--bg);color:var(--ink);
-    font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  html,body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font:15px/1.45 'Inter', system-ui, -apple-system, sans-serif;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    -webkit-font-smoothing: antialiased;
+  }
   button,input,select,textarea{font:inherit;color:inherit}
   .hidden{display:none!important}
-  header{position:sticky;top:0;z-index:5;background:var(--accent);color:var(--accent-ink);
-    padding:calc(env(safe-area-inset-top) + 12px) 16px 12px;display:flex;align-items:center;gap:10px}
-  header h1{font-size:18px;margin:0;flex:1}
-  header .who{font-size:13px;opacity:.9;background:rgba(255,255,255,.15);padding:4px 10px;border-radius:99px;border:0;color:inherit}
-  main{padding:16px 16px calc(90px + env(safe-area-inset-bottom));max-width:640px;margin:0 auto}
-  nav{position:fixed;bottom:0;left:0;right:0;z-index:5;background:var(--card);border-top:1px solid var(--line);
-    display:flex;padding-bottom:env(safe-area-inset-bottom)}
-  nav button{flex:1;border:0;background:none;padding:10px 4px 12px;font-size:12px;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px}
-  nav button .ic{font-size:22px;line-height:1}
-  nav button.on{color:var(--accent);font-weight:600}
-  .card{background:var(--card);border-radius:var(--radius);padding:16px;margin-bottom:14px;border:1px solid var(--line)}
-  h2{font-size:15px;margin:0 0 10px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
-  label{display:block;font-size:13px;color:var(--muted);margin:12px 0 5px;font-weight:500}
-  input,select,textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:16px}
-  input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);border-color:transparent}
+
+  /* Números alinhados */
+  .big, .kpi b, .item .v, .total-line b, .bar .lbl b, .evo .vl {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Header */
+  header{
+    position:sticky;top:0;z-index:10;
+    background:linear-gradient(135deg, var(--accent) 0%, var(--accent-dark) 100%);
+    color:var(--accent-ink);
+    padding:calc(env(safe-area-inset-top) + 14px) 18px 14px;
+    display:flex;align-items:center;gap:10px;
+    box-shadow:0 4px 14px rgba(15, 118, 110, 0.18);
+  }
+  header h1{font-size:18px;font-weight:700;letter-spacing:-0.02em;margin:0;flex:1;display:flex;align-items:center;gap:8px}
+  header .who{
+    font-size:13px;font-weight:600;
+    background:rgba(255,255,255,.16);
+    backdrop-filter:blur(8px);
+    padding:6px 12px;border-radius:99px;border:1px solid rgba(255,255,255,.2);
+    color:inherit;cursor:pointer;transition:transform .15s, background .15s;
+  }
+  header .who:active{transform:scale(0.95);background:rgba(255,255,255,.25)}
+
+  main{padding:16px 16px calc(96px + env(safe-area-inset-bottom));max-width:600px;margin:0 auto}
+
+  /* Bottom Navigation */
+  nav{
+    position:fixed;bottom:0;left:0;right:0;z-index:10;
+    background:rgba(255,255,255,0.92);
+    backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+    border-top:1px solid rgba(226,232,240,0.8);
+    display:flex;padding:6px 8px calc(6px + env(safe-area-inset-bottom));
+    box-shadow:0 -4px 20px rgba(0,0,0,0.03);
+  }
+  nav button{
+    flex:1;border:0;background:none;padding:6px 4px;
+    font-size:11px;font-weight:500;color:var(--muted);
+    display:flex;flex-direction:column;align-items:center;gap:3px;
+    cursor:pointer;transition:color .2s;
+  }
+  nav button .ic{
+    font-size:20px;line-height:1;
+    padding:4px 16px;border-radius:99px;
+    transition:background .2s, transform .15s;
+  }
+  nav button:active .ic{transform:scale(0.9)}
+  nav button.on{color:var(--accent);font-weight:700}
+  nav button.on .ic{background:var(--accent-soft)}
+
+  /* Cards */
+  .card{
+    background:var(--card);
+    border-radius:var(--radius);
+    padding:18px;
+    margin-bottom:14px;
+    border:1px solid rgba(226, 232, 240, 0.7);
+    box-shadow:var(--shadow);
+  }
+  h2{
+    font-size:12px;margin:0 0 12px;
+    color:var(--muted);font-weight:700;
+    text-transform:uppercase;letter-spacing:.06em;
+  }
+
+  /* Form Elements */
+  label{display:block;font-size:13px;color:var(--muted);margin:14px 0 6px;font-weight:600}
+  input,select,textarea{
+    width:100%;padding:12px 14px;
+    border:1.5px solid var(--line);
+    border-radius:12px;
+    background:var(--input-bg);
+    font-size:15px;font-weight:500;
+    transition:border-color .2s, background .2s, box-shadow .2s;
+  }
+  input:focus,select:focus,textarea:focus{
+    outline:none;
+    background:#fff;
+    border-color:var(--accent);
+    box-shadow:0 0 0 3px rgba(15, 118, 110, 0.12);
+  }
+  input::placeholder{color:#94a3b8;font-weight:400}
+
   .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+
+  /* Chips & Vehicle Selector */
   .chips{display:flex;flex-wrap:wrap;gap:8px}
-  .chip{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:9px 14px;font-size:14px}
-  .chip.on{border-color:var(--accent);background:var(--accent-soft);color:var(--accent);font-weight:600}
+  .chip{
+    border:1.5px solid var(--line);background:#fff;
+    border-radius:99px;padding:8px 15px;
+    font-size:13.5px;font-weight:500;color:var(--ink);
+    cursor:pointer;transition:all .15s;
+  }
+  .chip:active{transform:scale(0.96)}
+  .chip.on{
+    border-color:var(--accent);
+    background:var(--accent-soft);
+    color:var(--accent-text);
+    font-weight:700;
+  }
+
   .vehicles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-  .veh{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:12px 6px;text-align:center;font-size:13px;line-height:1.2}
-  .veh .ic{font-size:26px;display:block;margin-bottom:4px}
-  .veh.on{border-color:var(--accent);background:var(--accent-soft);color:var(--accent);font-weight:600}
-  .btn{display:block;width:100%;border:0;border-radius:12px;padding:14px;font-size:16px;font-weight:600;background:var(--accent);color:var(--accent-ink);margin-top:16px}
-  .btn:disabled{opacity:.5}
-  .btn.ghost{background:transparent;color:var(--accent);border:1.5px solid var(--accent)}
-  .btn.danger{background:transparent;color:var(--danger);border:1.5px solid var(--danger)}
-  .hint{font-size:12.5px;color:var(--muted);margin-top:5px}
-  .warn{color:var(--danger)}
-  .check{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:15px;color:var(--ink)}
-  .check input{width:22px;height:22px;accent-color:var(--accent)}
-  .item{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer}
-  .item:last-child{border-bottom:0}
-  .dot{width:10px;height:10px;border-radius:50%;flex:none}
+  .veh{
+    border:1.5px solid var(--line);background:var(--input-bg);
+    border-radius:14px;padding:12px 6px;
+    text-align:center;font-size:13px;font-weight:500;line-height:1.25;
+    cursor:pointer;transition:all .15s;
+  }
+  .veh:active{transform:scale(0.96)}
+  .veh .ic{font-size:26px;display:block;margin-bottom:5px}
+  .veh.on{
+    border-color:var(--accent);
+    background:var(--accent-soft);
+    color:var(--accent-text);
+    font-weight:700;
+    box-shadow:0 2px 8px rgba(15, 118, 110, 0.12);
+  }
+
+  /* Buttons */
+  .btn{
+    display:block;width:100%;border:0;border-radius:14px;
+    padding:14px 16px;font-size:15px;font-weight:700;
+    background:linear-gradient(135deg, var(--accent) 0%, var(--accent-dark) 100%);
+    color:var(--accent-ink);margin-top:18px;
+    cursor:pointer;box-shadow:0 4px 12px rgba(15, 118, 110, 0.22);
+    transition:transform .15s, opacity .2s, box-shadow .15s;
+  }
+  .btn:active{transform:scale(0.98)}
+  .btn:disabled{opacity:.5;box-shadow:none}
+  .btn.ghost{
+    background:#fff;color:var(--accent);
+    border:1.5px solid var(--line);
+    box-shadow:none;margin-top:10px;
+  }
+  .btn.ghost:active{background:var(--input-bg)}
+  .btn.danger{
+    background:var(--danger-soft);color:var(--danger);
+    border:1.5px solid #fecaca;
+    box-shadow:none;margin-top:10px;
+  }
+  .btn.small{padding:10px 14px;font-size:14px;margin-top:10px;border-radius:11px}
+
+  .hint{font-size:12.5px;color:var(--muted);margin-top:6px;line-height:1.4}
+  .warn{color:var(--danger);font-weight:500}
+
+  .check{
+    display:flex;align-items:center;gap:10px;
+    margin-top:14px;padding:10px 12px;
+    background:var(--input-bg);border-radius:12px;border:1px solid var(--line);
+    font-size:14.5px;font-weight:600;color:var(--ink);cursor:pointer;
+  }
+  .check input{width:20px;height:20px;accent-color:var(--accent);margin:0}
+
+  /* List Items */
+  .item{
+    display:flex;gap:12px;align-items:center;
+    padding:13px 4px;border-bottom:1px solid var(--line);
+    cursor:pointer;border-radius:10px;transition:background .15s;
+  }
+  .item:active{background:var(--input-bg)}
+  .item:last-child{border-bottom:0;padding-bottom:4px}
+  .item:first-child{padding-top:4px}
+  .dot{width:10px;height:10px;border-radius:50%;flex:none;box-shadow:0 0 0 3px rgba(0,0,0,0.04)}
   .item .main{flex:1;min-width:0}
-  .item .t{font-weight:600;font-size:15px}
-  .item .s{font-size:13px;color:var(--muted)}
-  .item .v{text-align:right;font-weight:600;white-space:nowrap}
-  .item .v small{display:block;font-weight:400;color:var(--muted);font-size:12px}
-  .big{font-size:30px;font-weight:700;letter-spacing:-.02em}
+  .item .t{font-weight:700;font-size:15px;display:flex;align-items:center;flex-wrap:wrap;gap:4px}
+  .item .s{font-size:12.5px;color:var(--muted);margin-top:2px}
+  .item .v{text-align:right;font-weight:700;font-size:15px;white-space:nowrap}
+  .item .v small{display:block;font-weight:500;color:var(--muted);font-size:11.5px;margin-top:1px}
+
+  /* Hero Summary Card */
+  .card.hero{
+    background:linear-gradient(145deg, #0f766e 0%, #0d5c56 100%);
+    color:#fff;border:none;
+    box-shadow:0 10px 25px -5px rgba(15, 118, 110, 0.35);
+  }
+  .card.hero h2{color:rgba(255,255,255,0.75)}
+  .card.hero .split{color:rgba(255,255,255,0.9)}
+  .card.hero .hint{color:rgba(255,255,255,0.75)}
+  .card.hero .kpi{
+    background:rgba(255,255,255,0.12);
+    border:1px solid rgba(255,255,255,0.12);
+    backdrop-filter:blur(4px);
+  }
+  .card.hero .kpi b{color:#fff}
+  .card.hero .split i{box-shadow:0 0 0 2px rgba(255,255,255,.85)}
+  .card.hero .split i[style*="accent"]{background:#5eead4!important}
+  .card.hero .kpi span{color:rgba(255,255,255,0.78)}
+
+  .big{font-size:32px;font-weight:800;letter-spacing:-.03em;line-height:1.15}
   .kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  .kpi{background:var(--bg);border-radius:10px;padding:10px 12px}
-  .kpi b{display:block;font-size:18px}
-  .kpi span{font-size:12px;color:var(--muted)}
-  .bar{margin:10px 0}
-  .bar .lbl{display:flex;justify-content:space-between;font-size:14px;margin-bottom:4px}
-  .bar .trk{height:10px;background:var(--bg);border-radius:99px;overflow:hidden}
-  .bar .fill{height:100%;background:var(--accent);border-radius:99px}
-  .monthnav{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
-  .monthnav button{border:1px solid var(--line);background:#fff;border-radius:10px;width:42px;height:42px;font-size:18px}
-  .monthnav b{font-size:17px}
-  .empty{text-align:center;color:var(--muted);padding:24px 8px}
-  .toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);
-    background:#18201e;color:#fff;padding:10px 16px;border-radius:99px;font-size:14px;z-index:20;opacity:0;transition:opacity .2s;pointer-events:none}
-  .toast.show{opacity:1}
+  .kpi{
+    background:var(--input-bg);
+    border:1px solid var(--line);
+    border-radius:12px;padding:11px 12px;
+  }
+  .kpi b{display:block;font-size:16.5px;font-weight:700;color:var(--ink)}
+  .kpi span{font-size:11.5px;color:var(--muted);display:block;margin-top:2px;line-height:1.3}
+
+  /* Progress Bars */
+  .bar{margin:12px 0}
+  .bar:last-child{margin-bottom:0}
+  .bar .lbl{display:flex;justify-content:space-between;font-size:14px;margin-bottom:5px}
+  .bar .lbl span{font-weight:600}
+  .bar .trk{height:9px;background:var(--bg);border-radius:99px;overflow:hidden}
+  .bar .fill{height:100%;background:var(--accent);border-radius:99px;transition:width .4s ease}
+
+  /* Month / Period Navigation */
+  .monthnav{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:8px}
+  .monthnav button{
+    border:1px solid var(--line);background:#fff;
+    border-radius:12px;width:40px;height:40px;
+    font-size:18px;font-weight:600;color:var(--ink);
+    box-shadow:var(--shadow);cursor:pointer;transition:transform .15s;
+  }
+  .monthnav button:active{transform:scale(0.92)}
+  .monthnav b{font-size:16px;font-weight:700;letter-spacing:-0.01em}
+
+  .empty{text-align:center;color:var(--muted);padding:26px 12px;font-size:14px}
+
+  /* Toast */
+  .toast{
+    position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));
+    transform:translateX(-50%) translateY(10px);
+    background:#0f172a;color:#fff;
+    padding:11px 18px;border-radius:99px;
+    font-size:13.5px;font-weight:600;z-index:30;
+    opacity:0;transition:opacity .2s, transform .2s;pointer-events:none;
+    box-shadow:0 10px 25px rgba(0,0,0,0.2);width:max-content;max-width:calc(100% - 32px);text-align:center;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  /* Auth & Setup Screens */
   .center{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:24px;max-width:420px;margin:0 auto}
-  .logo{font-size:52px;text-align:center}
-  .center h1{text-align:center;margin:6px 0 4px}
-  .center p{text-align:center;color:var(--muted);margin:0 0 18px}
+  .logo{
+    font-size:48px;text-align:center;
+    width:84px;height:84px;line-height:84px;
+    background:#fff;border-radius:24px;margin:0 auto 12px;
+    box-shadow:var(--shadow);border:1px solid var(--line);
+  }
+  .center h1{text-align:center;margin:6px 0 6px;font-size:24px;font-weight:800;letter-spacing:-0.02em}
+  .center p{text-align:center;color:var(--muted);margin:0 0 20px;font-size:14.5px}
   .names{display:grid;gap:10px}
-  .names button{padding:16px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-size:16px;text-align:left}
-  .tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:99px;background:var(--bg);color:var(--muted);margin-left:6px;vertical-align:1px}
-  .vehcard h3{margin:0 0 8px;font-size:16px}
+  .names button{
+    padding:16px 18px;border-radius:14px;
+    border:1.5px solid var(--line);background:#fff;
+    font-size:15.5px;font-weight:600;text-align:left;
+    box-shadow:var(--shadow);cursor:pointer;transition:transform .15s, border-color .15s;
+  }
+  .names button:active{transform:scale(0.98);border-color:var(--accent)}
+
+  .tag{
+    display:inline-block;font-size:11px;font-weight:600;
+    padding:2px 8px;border-radius:99px;
+    background:var(--bg);color:var(--muted);
+    margin-left:4px;vertical-align:middle;
+  }
+  .vehcard h3{margin:0 0 12px;font-size:16px;font-weight:700;display:flex;align-items:center;gap:6px}
+
+  /* Segmented Control */
+  .seg{
+    display:flex;background:#e2e8f0;
+    border-radius:14px;padding:4px;margin-bottom:14px;
+  }
+  .seg button{
+    flex:1;border:0;background:none;padding:8px;
+    border-radius:10px;font-size:14px;font-weight:600;color:var(--muted);
+    cursor:pointer;transition:all .2s;
+  }
+  .seg button.on{
+    background:#fff;color:var(--accent);font-weight:700;
+    box-shadow:0 2px 6px rgba(15,23,42,0.08);
+  }
+  .monthnav button:disabled{visibility:hidden}
+
+  /* Evolution Chart */
+  .evo{display:flex;align-items:flex-end;gap:5px;height:155px;margin-top:8px}
+  .evo .col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
+  .evo .stk{width:100%;max-width:26px;display:flex;flex-direction:column-reverse;border-radius:6px 6px 2px 2px;overflow:hidden}
+  .evo .stk span{display:block;transition:height .3s ease}
+  .evo .vl{font-size:10px;font-weight:600;color:var(--muted);margin-bottom:4px;white-space:nowrap}
+  .evo .ml{font-size:10.5px;font-weight:500;color:var(--muted);margin-top:5px;text-align:center;line-height:1.1}
+
+  /* Alerts */
+  .alerta{
+    border-radius:14px;padding:13px 15px;margin-bottom:12px;
+    border:1px solid var(--line);background:#fff;
+    display:flex;gap:12px;align-items:flex-start;
+    box-shadow:var(--shadow);
+  }
+  .alerta .ic{font-size:22px;line-height:1.1}
+  .alerta b{display:block;font-size:14.5px}
+  .alerta small{color:var(--muted);font-size:12.5px;display:block;margin-top:2px}
+  .alerta.vencida{border-color:#fca5a5;background:#fef2f2}
+  .alerta.vencida b{color:#991b1b}
+  .alerta.perto{border-color:#fcd34d;background:#fffbeb}
+  .alerta.perto b{color:#92400e}
+
+  /* Revisão Items */
+  .itrow{
+    display:grid;grid-template-columns:88px 1fr 1fr 32px;
+    gap:8px;align-items:center;
+    padding:12px 0;border-bottom:1px dashed var(--line);
+  }
+  .itrow .desc{grid-column:1 / 4}
+  .itrow select,.itrow input{padding:10px;font-size:14px}
+  .itrow .del{
+    border:0;background:var(--danger-soft);color:var(--danger);
+    width:30px;height:30px;border-radius:8px;
+    font-size:14px;font-weight:700;padding:0;cursor:pointer;
+  }
+  .itrow .sub{text-align:right;font-size:13px;color:var(--muted)}
+  .itrow .sub b{color:var(--ink)}
+  .total-line{
+    display:flex;justify-content:space-between;align-items:baseline;
+    margin-top:16px;padding-top:14px;border-top:1.5px solid var(--line);
+  }
+  .total-line span{font-weight:600;color:var(--muted)}
+  .total-line b{font-size:22px;font-weight:800;color:var(--accent)}
+  .revitens{font-size:12.5px;color:var(--muted);margin-top:4px;line-height:1.35}
+  .split{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-top:8px}
+  .split i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:0}
 </style>
 </head>
 <body>
@@ -99,9 +382,9 @@
   <p>Entre com o e-mail e a senha que o Marcelo criou pra você.</p>
   <form id="formLogin" class="card">
     <label for="lgEmail">E-mail</label>
-    <input id="lgEmail" type="email" autocomplete="username" required>
+    <input id="lgEmail" type="email" autocomplete="username" placeholder="seu@email.com" required>
     <label for="lgSenha">Senha</label>
-    <input id="lgSenha" type="password" autocomplete="current-password" required>
+    <input id="lgSenha" type="password" autocomplete="current-password" placeholder="••••••••" required>
     <button class="btn" type="submit">Entrar</button>
     <div id="lgErro" class="hint warn"></div>
   </form>
@@ -180,7 +463,7 @@
           </div>
           <div>
             <label for="fObs">Obs. (opcional)</label>
-            <input id="fObs">
+            <input id="fObs" placeholder="ex: viagem">
           </div>
         </div>
 
@@ -192,37 +475,93 @@
 
     <!-- ---------- HISTÓRICO ---------- -->
     <section id="tabHist" class="hidden">
-      <div class="card">
+      <div class="card" style="padding:14px">
         <div class="chips" id="histFiltro"></div>
       </div>
       <div class="card" id="histLista"></div>
     </section>
 
+    <!-- ---------- REVISÕES ---------- -->
+    <section id="tabRev" class="hidden">
+      <div id="revListaWrap">
+        <button class="btn" type="button" id="btnNovaRev" style="margin:0 0 14px">➕ Nova revisão</button>
+        <div class="card" style="padding:14px"><div class="chips" id="revFiltro"></div></div>
+        <div class="card" id="revTotais"></div>
+        <div class="card" id="revLista"></div>
+      </div>
+
+      <form id="formRev" class="card hidden" autocomplete="off">
+        <h2 id="revTitulo">Nova revisão</h2>
+        <label>Veículo</label>
+        <div id="rVeiculos" class="vehicles"></div>
+        <div class="row">
+          <div><label for="rData">Data</label><input id="rData" type="date" required></div>
+          <div><label for="rKm">Km no painel</label><input id="rKm" inputmode="decimal" placeholder="ex: 185400"></div>
+        </div>
+        <label for="rLocal">Oficina / loja (opcional)</label>
+        <input id="rLocal" list="locaisList" placeholder="ex: Auto Center do Zé">
+        <datalist id="locaisList"></datalist>
+
+        <label>Itens comprados</label>
+        <div id="rItens"></div>
+        <button class="btn ghost small" type="button" id="btnAddItem">+ Adicionar item</button>
+        <div class="hint">Mão de obra também entra como item (ex: 1 · Mão de obra · 150,00).</div>
+
+        <div class="total-line"><span>Total da revisão</span><b id="rTotal">R$ 0,00</b></div>
+
+        <label for="rObs">Observações (opcional)</label>
+        <input id="rObs" placeholder="ex: trocado óleo e filtros">
+
+        <label>Próxima revisão (opcional)</label>
+        <div class="row">
+          <div><input id="rProxKm" inputmode="decimal" placeholder="aos ... km" aria-label="Próxima revisão em km"></div>
+          <div><input id="rProxData" type="date" aria-label="Próxima revisão na data"></div>
+        </div>
+        <div class="hint" id="rProxHint">Preencha km, data ou os dois. O app avisa no Resumo quando estiver chegando.</div>
+
+        <button class="btn" type="submit" id="btnSalvarRev">Salvar revisão</button>
+        <button class="btn ghost" type="button" id="btnCancelarRev">Cancelar</button>
+        <button class="btn danger hidden" type="button" id="btnExcluirRev">Excluir esta revisão</button>
+      </form>
+    </section>
+
     <!-- ---------- RESUMO ---------- -->
     <section id="tabResumo" class="hidden">
+      <div class="seg" id="perSeg">
+        <button type="button" data-p="mes" class="on">Mês</button>
+        <button type="button" data-p="ano">Ano</button>
+        <button type="button" data-p="geral">Geral</button>
+      </div>
       <div class="monthnav">
-        <button type="button" id="mesAnt" aria-label="Mês anterior">‹</button>
+        <button type="button" id="mesAnt" aria-label="Período anterior">‹</button>
         <b id="mesNome"></b>
-        <button type="button" id="mesProx" aria-label="Próximo mês">›</button>
+        <button type="button" id="mesProx" aria-label="Próximo período">›</button>
       </div>
-      <div class="card">
-        <h2>Gasto no mês</h2>
+      <div id="rsAlertas"></div>
+      <div class="card hero">
+        <h2 id="rsTitTotal">Gasto no período</h2>
         <div class="big" id="rsTotal"></div>
+        <div class="split" id="rsSplit"></div>
         <div class="hint" id="rsComp"></div>
+        <div class="kpis" id="rsKpis" style="margin-top:14px"></div>
       </div>
+      <div class="card" id="rsEvoCard"><h2>Evolução mês a mês</h2><div id="rsEvo"></div></div>
       <div class="card"><h2>Por veículo</h2><div id="rsVeic"></div></div>
-      <div class="card"><h2>Por pessoa</h2><div id="rsPessoa"></div></div>
+      <div class="card"><h2>Manutenção preventiva</h2><div id="rsManut"></div></div>
+      <div class="card"><h2>Combustível por pessoa</h2><div id="rsPessoa"></div></div>
       <div class="card"><h2>Por combustível</h2><div id="rsComb"></div></div>
-      <h2 style="margin:20px 0 10px">Desempenho (todo o histórico)</h2>
+      <h2 style="margin:22px 4px 10px">Ficha dos veículos (todo o histórico)</h2>
       <div id="rsDesemp"></div>
-      <button class="btn ghost" type="button" id="btnExport">Exportar tudo (planilha CSV)</button>
-      <button class="btn ghost" type="button" id="btnSair">Sair da conta</button>
+      <button class="btn ghost" type="button" id="btnExport">Exportar abastecimentos (CSV)</button>
+      <button class="btn ghost" type="button" id="btnExportRev">Exportar revisões (CSV)</button>
+      <button class="btn danger" type="button" id="btnSair" style="margin-top:16px">Sair da conta</button>
     </section>
 
   </main>
   <nav>
     <button type="button" data-tab="tabNovo" class="on"><span class="ic">➕</span>Registrar</button>
     <button type="button" data-tab="tabHist"><span class="ic">📋</span>Histórico</button>
+    <button type="button" data-tab="tabRev"><span class="ic">🔧</span>Revisões</button>
     <button type="button" data-tab="tabResumo"><span class="ic">📊</span>Resumo</button>
   </nav>
 </div>
@@ -280,7 +619,7 @@ function show(id) {
 
 /* ---------------- estado ---------------- */
 let sb, user, meuNome;
-let veiculos = [], abast = [];
+let veiculos = [], abast = [], revisoes = [], revTabelaOk = true;
 const st = { veiculo: null, comb: null, editId: null, filtro: "todos", mes: null };
 
 /* ---------------- início ---------------- */
@@ -332,20 +671,27 @@ async function abrirApp() {
 }
 
 async function carregar() {
-  const [v, a] = await Promise.all([
+  const [v, a, r] = await Promise.all([
     sb.from("veiculos").select("*").eq("ativo", true).order("id"),
     sb.from("abastecimentos").select("*").order("data", { ascending: false }).order("id", { ascending: false }),
+    sb.from("revisoes").select("*, revisao_itens(*)").order("data", { ascending: false }).order("id", { ascending: false }),
   ]);
   if (v.error || a.error) { toast("Erro ao carregar dados. Verifique a internet."); return; }
   veiculos = v.data; abast = a.data.map((r) => ({ ...r, quantidade: +r.quantidade, valor_total: +r.valor_total, km: r.km == null ? null : +r.km }));
-  renderHist(); renderResumo(); preencherPostos();
+  revTabelaOk = !r.error;
+  revisoes = (r.data || []).map((x) => {
+    const itens = (x.revisao_itens || []).sort((p, q) => p.id - q.id)
+      .map((i) => ({ ...i, quantidade: +i.quantidade, valor_unit: +i.valor_unit }));
+    return { ...x, km: x.km == null ? null : +x.km, itens, total: itens.reduce((s, i) => s + i.quantidade * i.valor_unit, 0) };
+  });
+  renderHist(); renderRev(); renderResumo(); preencherPostos();
 }
 
 /* ---------------- abas ---------------- */
 document.querySelectorAll("nav button").forEach((b) => b.addEventListener("click", () => irPara(b.dataset.tab)));
 function irPara(tab) {
   document.querySelectorAll("nav button").forEach((x) => x.classList.toggle("on", x.dataset.tab === tab));
-  ["tabNovo", "tabHist", "tabResumo"].forEach((t) => $(t).classList.toggle("hidden", t !== tab));
+  ["tabNovo", "tabHist", "tabRev", "tabResumo"].forEach((t) => $(t).classList.toggle("hidden", t !== tab));
   window.scrollTo(0, 0);
 }
 $("btnWho").addEventListener("click", () => irPara("tabResumo"));
@@ -494,12 +840,14 @@ function renderHist() {
   const lista = abast.filter((a) => st.filtro === "todos" || String(a.veiculo_id) === st.filtro);
   if (!lista.length) { $("histLista").innerHTML = '<div class="empty">Nenhum abastecimento ainda.</div>'; return; }
   const cons = consumoPorRegistro();
+  const delta = deltasKm();
   $("histLista").innerHTML = lista.map((a) => {
     const v = veiculos.find((x) => x.id === a.veiculo_id);
     const c = COMB[a.combustivel];
     const kml = cons.get(a.id);
     const extra = [
       a.km != null ? `${num(a.km, 0)} km` : null,
+      delta.get("a" + a.id) ? `+${num(delta.get("a" + a.id), 0)} km rodados` : null,
       kml ? `${num(kml, 1)} km/${c.un === "m³" ? "m³" : "l"}` : null,
       a.posto, a.tanque_cheio ? null : "parcial",
     ].filter(Boolean).join(" · ");
@@ -520,10 +868,7 @@ $("histLista").addEventListener("click", (e) => {
   const it = e.target.closest(".item"); if (it) editar(+it.dataset.id);
 });
 
-/* ---------------- consumo ----------------
-   Método do tanque cheio: entre dois abastecimentos com tanque cheio e km,
-   consumo = km rodados / soma do que foi colocado depois do primeiro até o segundo.
-   Só conta quando todos os abastecimentos do trecho são do mesmo combustível. */
+/* ---------------- consumo ---------------- */
 function trechos() {
   const out = [];
   for (const v of veiculos) {
@@ -552,53 +897,384 @@ function consumoPorRegistro() {
   return m;
 }
 
+/* ---------------- revisões ---------------- */
+const rst = { veiculo: null, editId: null, filtro: "todos" };
+const QTD_OPTS = Array.from({ length: 50 }, (_, i) => `<option value="${i + 1}">${i + 1} un.</option>`).join("");
+
+function renderRev() {
+  if (!revTabelaOk) {
+    $("revFiltro").innerHTML = ""; $("revTotais").innerHTML = "";
+    $("revLista").innerHTML = '<div class="empty">Falta rodar o script <b>atualizacao-revisoes.sql</b> no SQL Editor do Supabase.</div>';
+    return;
+  }
+  const opts = [{ id: "todos", nome: "Todos" }, ...veiculos.map((v) => ({ id: String(v.id), nome: v.nome.split(" ")[0] }))];
+  $("revFiltro").innerHTML = opts.map((o) =>
+    `<button type="button" class="chip ${rst.filtro === o.id ? "on" : ""}" data-f="${o.id}">${esc(o.nome)}</button>`).join("");
+  const lista = revisoes.filter((r) => rst.filtro === "todos" || String(r.veiculo_id) === rst.filtro);
+  const total = lista.reduce((s, r) => s + r.total, 0);
+  const porV = veiculos.map((v) => [v, revisoes.filter((r) => r.veiculo_id === v.id).reduce((s, r) => s + r.total, 0)]).filter((x) => x[1] > 0);
+  $("revTotais").innerHTML = `<h2>Total em revisões</h2><div class="big">${brl(total)}</div>
+    <div class="hint">${lista.length} revisão(ões) registrada(s)</div>
+    ${rst.filtro === "todos" && porV.length ? `<div class="split">${porV.map(([v, t]) => `<span>${vehIcon(v)} ${esc(v.nome.split(" ")[0])}: <b>${brl(t)}</b></span>`).join("")}</div>` : ""}`;
+  if (!lista.length) { $("revLista").innerHTML = '<div class="empty">Nenhuma revisão registrada ainda.</div>'; return; }
+  $("revLista").innerHTML = lista.map((r) => {
+    const v = veiculos.find((x) => x.id === r.veiculo_id);
+    const info = [fmtData(r.data), r.km != null ? `${num(r.km, 0)} km` : null, r.local].filter(Boolean).map(esc).join(" · ");
+    const itens = r.itens.map((i) => `${i.quantidade}× ${esc(i.descricao)}`).join(", ");
+    return `<div class="item" data-id="${r.id}">
+      <span class="dot" style="background:var(--accent)"></span>
+      <div class="main">
+        <div class="t">${vehIcon(v)} ${esc(v?.nome.split(" ")[0] || "?")}</div>
+        <div class="s">${info}</div>
+        <div class="revitens">${itens}</div>
+      </div>
+      <div class="v">${brl(r.total)}<small>${r.itens.length} item(ns)</small></div>
+    </div>`;
+  }).join("");
+}
+$("revFiltro").addEventListener("click", (e) => {
+  const b = e.target.closest(".chip"); if (!b) return; rst.filtro = b.dataset.f; renderRev();
+});
+$("revLista").addEventListener("click", (e) => {
+  const it = e.target.closest(".item"); if (it) abrirRev(revisoes.find((r) => r.id === +it.dataset.id));
+});
+$("btnNovaRev").addEventListener("click", () => {
+  if (!revTabelaOk) { toast("Rode primeiro o atualizacao-revisoes.sql no Supabase"); return; }
+  abrirRev(null);
+});
+
+function renderRevVeiculos() {
+  $("rVeiculos").innerHTML = veiculos.map((v) =>
+    `<button type="button" class="veh ${rst.veiculo === v.id ? "on" : ""}" data-id="${v.id}">
+       <span class="ic">${vehIcon(v)}</span>${esc(v.nome)}</button>`).join("");
+}
+$("rVeiculos").addEventListener("click", (e) => {
+  const b = e.target.closest(".veh"); if (!b) return; rst.veiculo = +b.dataset.id; renderRevVeiculos();
+});
+
+function addItem(it = {}) {
+  const d = document.createElement("div");
+  d.className = "itrow";
+  d.innerHTML = `<input class="desc" placeholder="Descrição (ex: Óleo 5W30)" aria-label="Descrição">
+    <button type="button" class="del" aria-label="Remover item">✕</button>
+    <select aria-label="Quantidade">${QTD_OPTS}</select>
+    <input class="val" inputmode="decimal" placeholder="R$ unitário" aria-label="Valor unitário em reais">
+    <span class="sub"></span>`;
+  d.querySelector("select").value = String(it.quantidade || 1);
+  d.querySelector(".desc").value = it.descricao || "";
+  d.querySelector(".val").value = it.valor_unit != null ? num(it.valor_unit, 2).replace(/\./g, "") : "";
+  $("rItens").appendChild(d);
+  return d;
+}
+function lerItens() {
+  return [...$("rItens").querySelectorAll(".itrow")].map((d) => ({
+    quantidade: +d.querySelector("select").value,
+    descricao: d.querySelector(".desc").value.trim(),
+    valor_unit: parseNum(d.querySelector(".val").value),
+  }));
+}
+function totalRev() {
+  $("rItens").querySelectorAll(".itrow").forEach((d) => {
+    const q = +d.querySelector("select").value, v = parseNum(d.querySelector(".val").value);
+    d.querySelector(".sub").innerHTML = isNaN(v) ? "" : `= <b>${brl(q * v)}</b>`;
+  });
+  const t = lerItens().reduce((s, i) => s + (isNaN(i.valor_unit) ? 0 : i.quantidade * i.valor_unit), 0);
+  $("rTotal").textContent = brl(t);
+}
+$("rItens").addEventListener("input", totalRev);
+$("rItens").addEventListener("change", totalRev);
+$("rItens").addEventListener("click", (e) => {
+  const b = e.target.closest(".del"); if (!b) return;
+  b.closest(".itrow").remove();
+  if (!$("rItens").children.length) addItem();
+  totalRev();
+});
+$("btnAddItem").addEventListener("click", () => { addItem().querySelector(".desc").focus(); });
+
+function preencherLocais() {
+  const locais = [...new Set(revisoes.map((r) => r.local).filter(Boolean))];
+  $("locaisList").innerHTML = locais.map((p) => `<option value="${esc(p)}">`).join("");
+}
+
+function abrirRev(r) {
+  rst.editId = r ? r.id : null;
+  rst.veiculo = r ? r.veiculo_id : (rst.filtro !== "todos" ? +rst.filtro : st.veiculo || veiculos[0]?.id);
+  $("formRev").reset();
+  $("rData").value = r ? r.data : hojeISO();
+  $("rKm").value = r && r.km != null ? num(r.km, r.km % 1 ? 1 : 0).replace(/\./g, "") : "";
+  $("rLocal").value = r?.local || ""; $("rObs").value = r?.obs || "";
+  $("rProxKm").value = r && r.proxima_km != null ? num(+r.proxima_km, 0).replace(/\./g, "") : "";
+  $("rProxData").value = r?.proxima_data || "";
+  $("rItens").innerHTML = "";
+  (r && r.itens.length ? r.itens : [{}]).forEach(addItem);
+  $("revTitulo").textContent = r ? `Editar revisão de ${curto(r.motorista)}` : "Nova revisão";
+  $("btnSalvarRev").textContent = r ? "Salvar alterações" : "Salvar revisão";
+  $("btnExcluirRev").classList.toggle("hidden", !r);
+  renderRevVeiculos(); totalRev(); preencherLocais();
+  $("revListaWrap").classList.add("hidden"); $("formRev").classList.remove("hidden");
+  irPara("tabRev");
+}
+function fecharRev() {
+  $("formRev").classList.add("hidden"); $("revListaWrap").classList.remove("hidden");
+  rst.editId = null; window.scrollTo(0, 0);
+}
+$("btnCancelarRev").addEventListener("click", fecharRev);
+
+$("btnExcluirRev").addEventListener("click", async () => {
+  if (!rst.editId || !confirm("Excluir esta revisão e todos os itens dela?")) return;
+  const { error } = await sb.from("revisoes").delete().eq("id", rst.editId);
+  if (error) { toast("Erro ao excluir: " + error.message); return; }
+  toast("Revisão excluída"); fecharRev(); await carregar();
+});
+
+$("formRev").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (!rst.veiculo) return toast("Escolha o veículo");
+  const brutos = lerItens().filter((i) => i.descricao || !isNaN(i.valor_unit));
+  if (!brutos.length) return toast("Adicione pelo menos um item");
+  for (const i of brutos) {
+    if (!i.descricao) return toast("Preencha a descrição de todos os itens");
+    if (isNaN(i.valor_unit) || i.valor_unit < 0) return toast(`Informe o valor de "${i.descricao}"`);
+  }
+  const km = parseNum($("rKm").value);
+  const cab = {
+    veiculo_id: rst.veiculo, data: $("rData").value || hojeISO(), km: isNaN(km) ? null : km,
+    local: $("rLocal").value.trim() || null, obs: $("rObs").value.trim() || null,
+  };
+  const pk = parseNum($("rProxKm").value), pd = $("rProxData").value;
+  if (!isNaN(pk) || pd) { cab.proxima_km = isNaN(pk) ? null : pk; cab.proxima_data = pd || null; }
+  else if (rst.editId) { const old = revisoes.find((x) => x.id === rst.editId); if (old && ("proxima_km" in old)) { cab.proxima_km = null; cab.proxima_data = null; } }
+  const itens = brutos.map((i) => ({ quantidade: i.quantidade, descricao: i.descricao, valor_unit: +i.valor_unit.toFixed(2) }));
+  $("btnSalvarRev").disabled = true;
+  let erro = null;
+  if (rst.editId) {
+    const id = rst.editId;
+    erro = (await sb.from("revisoes").update(cab).eq("id", id)).error
+      || (await sb.from("revisao_itens").delete().eq("revisao_id", id)).error
+      || (await sb.from("revisao_itens").insert(itens.map((i) => ({ ...i, revisao_id: id })))).error;
+  } else {
+    const { data, error } = await sb.from("revisoes").insert({ ...cab, motorista: meuNome }).select("id").single();
+    erro = error;
+    if (!erro) {
+      erro = (await sb.from("revisao_itens").insert(itens.map((i) => ({ ...i, revisao_id: data.id })))).error;
+      if (erro) await sb.from("revisoes").delete().eq("id", data.id);
+    }
+  }
+  $("btnSalvarRev").disabled = false;
+  if (erro) {
+    toast(/proxima_/.test(erro.message) ? "Rode o atualizacao-2.sql no Supabase para usar 'Próxima revisão'" : "Erro ao salvar: " + erro.message);
+    return;
+  }
+  toast(rst.editId ? "Revisão atualizada ✓" : "Revisão salva ✓");
+  fecharRev(); await carregar();
+});
+
 /* ---------------- resumo ---------------- */
-function mesAtual() { return st.mes || hojeISO().slice(0, 7); }
-function mudaMes(delta) {
-  const [y, m] = mesAtual().split("-").map(Number);
-  const d = new Date(y, m - 1 + delta, 1);
-  st.mes = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+function leituras(vid) {
+  return [
+    ...abast.filter((a) => a.veiculo_id === vid && a.km != null).map((a) => ({ k: "a" + a.id, data: a.data, km: a.km })),
+    ...revisoes.filter((r) => r.veiculo_id === vid && r.km != null).map((r) => ({ k: "r" + r.id, data: r.data, km: r.km })),
+  ].sort((x, y) => (x.data < y.data ? -1 : x.data > y.data ? 1 : x.km - y.km));
+}
+function deltasKm() {
+  const m = new Map();
+  for (const v of veiculos) {
+    const l = leituras(v.id);
+    for (let i = 1; i < l.length; i++) m.set(l[i].k, Math.max(0, l[i].km - l[i - 1].km));
+  }
+  return m;
+}
+function kmRodado(vid, inP) {
+  const l = leituras(vid); let t = 0;
+  for (let i = 1; i < l.length; i++) if (inP(l[i].data)) t += Math.max(0, l[i].km - l[i - 1].km);
+  return t;
+}
+function kmAtual(vid) { const l = leituras(vid); return l.length ? Math.max(...l.map((x) => x.km)) : null; }
+
+/* ---------------- período do resumo ---------------- */
+st.per = "mes";
+const MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+function chavePer() {
+  if (st.per === "mes") return st.mes || hojeISO().slice(0, 7);
+  if (st.per === "ano") return st.ano || hojeISO().slice(0, 4);
+  return "";
+}
+function chaveAnterior() {
+  const c = chavePer();
+  if (st.per === "mes") { const [y, m] = c.split("-").map(Number); const d = new Date(y, m - 2, 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`; }
+  if (st.per === "ano") return String(+c - 1);
+  return null;
+}
+function mudaPer(delta) {
+  const c = chavePer();
+  if (st.per === "mes") { const [y, m] = c.split("-").map(Number); const d = new Date(y, m - 1 + delta, 1); st.mes = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`; }
+  if (st.per === "ano") st.ano = String(+c + delta);
   renderResumo();
 }
-$("mesAnt").addEventListener("click", () => mudaMes(-1));
-$("mesProx").addEventListener("click", () => mudaMes(1));
+$("mesAnt").addEventListener("click", () => mudaPer(-1));
+$("mesProx").addEventListener("click", () => mudaPer(1));
+$("perSeg").addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  st.per = b.dataset.p;
+  $("perSeg").querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b));
+  renderResumo();
+});
 
-function barras(el, pares) {
+function barras(el, pares, vazio = "Nada registrado neste período.") {
   const max = Math.max(...pares.map((p) => p[1]), 0);
   el.innerHTML = pares.length
     ? pares.sort((a, b) => b[1] - a[1]).map(([lbl, val, sub, cor]) => `
       <div class="bar"><div class="lbl"><span>${lbl}</span><b>${brl(val)}</b></div>
       <div class="trk"><div class="fill" style="width:${max ? (val / max) * 100 : 0}%;${cor ? "background:" + cor : ""}"></div></div>
       ${sub ? `<div class="hint">${sub}</div>` : ""}</div>`).join("")
-    : '<div class="empty" style="padding:8px">Sem abastecimentos neste mês.</div>';
+    : `<div class="empty" style="padding:8px">${vazio}</div>`;
+}
+const compacto = (v) => (v >= 1000 ? num(v / 1000, 1) + "k" : num(v, 0));
+const qtdTexto = (lista) => {
+  const l = lista.filter((a) => COMB[a.combustivel].un === "L").reduce((s, a) => s + a.quantidade, 0);
+  const m3 = lista.filter((a) => COMB[a.combustivel].un === "m³").reduce((s, a) => s + a.quantidade, 0);
+  return [l ? `${num(l, 0)} L` : null, m3 ? `${num(m3, 0)} m³` : null].filter(Boolean).join(" + ") || "—";
+};
+const kpi = (valor, rotulo) => `<div class="kpi"><b>${valor}</b><span>${rotulo}</span></div>`;
+
+function renderAlertas() {
+  const hoje = new Date(hojeISO() + "T00:00:00");
+  const itens = [];
+  for (const v of veiculos) {
+    const r = revisoes.find((x) => x.veiculo_id === v.id);
+    if (!r || (r.proxima_km == null && !r.proxima_data)) continue;
+    const atual = kmAtual(v.id);
+    const faltaKm = r.proxima_km != null && atual != null ? +r.proxima_km - atual : null;
+    const dias = r.proxima_data ? Math.round((new Date(r.proxima_data + "T00:00:00") - hoje) / 86400000) : null;
+    const vencida = (faltaKm != null && faltaKm <= 0) || (dias != null && dias <= 0);
+    const perto = !vencida && ((faltaKm != null && faltaKm <= 1000) || (dias != null && dias <= 30));
+    const partes = [];
+    if (r.proxima_km != null) partes.push(faltaKm == null ? `aos ${num(+r.proxima_km, 0)} km`
+      : faltaKm > 0 ? `faltam ${num(faltaKm, 0)} km (aos ${num(+r.proxima_km, 0)})` : `passou ${num(-faltaKm, 0)} km (era aos ${num(+r.proxima_km, 0)})`);
+    if (r.proxima_data) partes.push(dias > 0 ? `em ${dias} dia(s) (${fmtData(r.proxima_data)})` : dias === 0 ? "é hoje" : `venceu há ${-dias} dia(s) (${fmtData(r.proxima_data)})`);
+    itens.push({ ordem: vencida ? 0 : perto ? 1 : 2, html: `<div class="alerta ${vencida ? "vencida" : perto ? "perto" : ""}">
+      <span class="ic">${vencida ? "⚠️" : perto ? "🔔" : "🗓️"}</span>
+      <div><b>${vehIcon(v)} ${esc(v.nome)} · ${vencida ? "revisão vencida" : perto ? "revisão chegando" : "próxima revisão"}</b>
+      <small>${partes.join(" · ")}</small></div></div>` });
+  }
+  $("rsAlertas").innerHTML = itens.sort((a, b) => a.ordem - b.ordem).map((x) => x.html).join("");
+}
+
+function renderEvolucao() {
+  if (st.per === "mes") { $("rsEvoCard").classList.add("hidden"); return; }
+  $("rsEvoCard").classList.remove("hidden");
+  let meses = [];
+  const hojeM = hojeISO().slice(0, 7);
+  if (st.per === "ano") {
+    const y = chavePer();
+    for (let i = 1; i <= 12; i++) { const m = `${y}-${String(i).padStart(2, "0")}`; if (m <= hojeM || y < hojeM.slice(0, 4)) meses.push(m); }
+  } else {
+    const datas = [...abast, ...revisoes].map((x) => x.data).sort();
+    if (datas.length) {
+      let [y, m] = datas[0].slice(0, 7).split("-").map(Number);
+      while (`${y}-${String(m).padStart(2, "0")}` <= hojeM) { meses.push(`${y}-${String(m).padStart(2, "0")}`); m++; if (m > 12) { m = 1; y++; } }
+    }
+    meses = meses.slice(-12);
+  }
+  if (!meses.length) { $("rsEvo").innerHTML = '<div class="empty">Sem dados ainda.</div>'; return; }
+  const dados = meses.map((m) => ({
+    m, c: abast.filter((a) => a.data.startsWith(m)).reduce((s, a) => s + a.valor_total, 0),
+    r: revisoes.filter((x) => x.data.startsWith(m)).reduce((s, x) => s + x.total, 0),
+  }));
+  const max = Math.max(...dados.map((d) => d.c + d.r), 1);
+  $("rsEvo").innerHTML = `<div class="evo">${dados.map((d) => {
+    const [y, mm] = d.m.split("-");
+    return `<div class="col" title="${MESES[+mm - 1]}/${y}: combustível ${brl(d.c)}, manutenção ${brl(d.r)}">
+      <span class="vl">${d.c + d.r ? compacto(d.c + d.r) : ""}</span>
+      <div class="stk" style="height:${((d.c + d.r) / max) * 115}px">
+        <span style="height:${d.c + d.r ? (d.c / (d.c + d.r)) * 100 : 0}%;background:var(--gasolina)"></span>
+        <span style="height:${d.c + d.r ? (d.r / (d.c + d.r)) * 100 : 0}%;background:var(--accent)"></span>
+      </div>
+      <span class="ml">${MESES[+mm - 1]}${st.per === "geral" && mm === "01" ? "<br>" + y.slice(2) : ""}</span></div>`;
+  }).join("")}</div>
+  <div class="split"><span><i style="background:var(--gasolina)"></i>Combustível</span><span><i style="background:var(--accent)"></i>Manutenção</span></div>`;
 }
 
 function renderResumo() {
-  const mes = mesAtual();
-  const [y, m] = mes.split("-").map(Number);
-  const nm = new Date(y, m - 1, 1).toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
-  $("mesNome").textContent = nm.charAt(0).toUpperCase() + nm.slice(1);
-  const doMes = abast.filter((a) => a.data.startsWith(mes));
-  const total = doMes.reduce((s, a) => s + a.valor_total, 0);
+  const chave = chavePer();
+  const inP = (d) => d.startsWith(chave);
+  if (st.per === "mes") {
+    const [y, m] = chave.split("-").map(Number);
+    const nm = new Date(y, m - 1, 1).toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
+    $("mesNome").textContent = nm.charAt(0).toUpperCase() + nm.slice(1);
+  } else if (st.per === "ano") $("mesNome").textContent = chave;
+  else {
+    const prim = [...abast, ...revisoes].map((x) => x.data).sort()[0];
+    $("mesNome").textContent = prim ? `Desde ${fmtData(prim)}` : "Todo o histórico";
+  }
+  $("mesAnt").disabled = $("mesProx").disabled = st.per === "geral";
+  $("rsTitTotal").textContent = st.per === "mes" ? "Gasto no mês" : st.per === "ano" ? "Gasto no ano" : "Gasto total geral";
+
+  const A = abast.filter((a) => inP(a.data));
+  const R = revisoes.filter((r) => inP(r.data));
+  const totComb = A.reduce((s, a) => s + a.valor_total, 0);
+  const totManut = R.reduce((s, r) => s + r.total, 0);
+  const total = totComb + totManut;
   $("rsTotal").textContent = brl(total);
-  const ant = new Date(y, m - 2, 1);
-  const mesAnt = `${ant.getFullYear()}-${String(ant.getMonth() + 1).padStart(2, "0")}`;
-  const totAnt = abast.filter((a) => a.data.startsWith(mesAnt)).reduce((s, a) => s + a.valor_total, 0);
-  $("rsComp").textContent = `${doMes.length} abastecimento(s)` + (totAnt ? ` · mês anterior: ${brl(totAnt)} (${total >= totAnt ? "+" : ""}${num(((total - totAnt) / totAnt) * 100, 0)}%)` : "");
+  $("rsSplit").innerHTML = `<span><i style="background:var(--gasolina)"></i>Combustível ${brl(totComb)}</span>
+    <span><i style="background:var(--accent)"></i>Manutenção ${brl(totManut)}</span>`;
 
-  const agrupa = (chave) => { const g = new Map(); doMes.forEach((a) => { const k = chave(a); const o = g.get(k) || { v: 0, q: 0, n: 0 }; o.v += a.valor_total; o.q += a.quantidade; o.n++; g.set(k, o); }); return g; };
-  barras($("rsVeic"), [...agrupa((a) => a.veiculo_id)].map(([id, o]) => {
-    const v = veiculos.find((x) => x.id === id); return [`${vehIcon(v)} ${esc(v?.nome || "?")}`, o.v, `${o.n} abastecimento(s)`];
-  }));
-  barras($("rsPessoa"), [...agrupa((a) => a.motorista)].map(([n, o]) => [esc(curto(n)), o.v, `${o.n} abastecimento(s)`]));
+  const ant = chaveAnterior();
+  let comp = `${A.length} abastecimento(s) · ${R.length} revisão(ões)`;
+  if (ant) {
+    const totAnt = abast.filter((a) => a.data.startsWith(ant)).reduce((s, a) => s + a.valor_total, 0)
+      + revisoes.filter((r) => r.data.startsWith(ant)).reduce((s, r) => s + r.total, 0);
+    if (totAnt) comp += ` · ${st.per === "mes" ? "mês" : "ano"} anterior: ${brl(totAnt)} (${total >= totAnt ? "+" : ""}${num(((total - totAnt) / totAnt) * 100, 0)}%)`;
+  }
+  $("rsComp").textContent = comp;
+
+  const kmPer = veiculos.reduce((s, v) => s + kmRodado(v.id, inP), 0);
+  const mesesComDados = new Set([...A, ...R].map((x) => x.data.slice(0, 7))).size;
+  const ks = [
+    kpi(kmPer ? `${num(kmPer, 0)} km` : "—", "rodados (todos os veículos)"),
+    kpi(kmPer ? brl(total / kmPer) : "—", "custo por km (comb. + manut.)"),
+    kpi(qtdTexto(A), "de combustível"),
+  ];
+  if (st.per !== "mes" && mesesComDados) ks.push(kpi(brl(total / mesesComDados), `média por mês (${mesesComDados} mês/meses)`));
+  else ks.push(kpi(A.length ? brl(totComb / A.length) : "—", "média por abastecimento"));
+  $("rsKpis").innerHTML = ks.join("");
+
+  renderAlertas();
+  renderEvolucao();
+
+  barras($("rsVeic"), veiculos.map((v) => {
+    const c = A.filter((a) => a.veiculo_id === v.id).reduce((s, a) => s + a.valor_total, 0);
+    const r = R.filter((x) => x.veiculo_id === v.id).reduce((s, x) => s + x.total, 0);
+    const km = kmRodado(v.id, inP);
+    const sub = [`Combustível ${brl(c)}`, `Manutenção ${brl(r)}`, km ? `${num(km, 0)} km rodados` : null, km ? `${brl((c + r) / km)}/km` : null].filter(Boolean).join(" · ");
+    return [`${vehIcon(v)} ${esc(v.nome)}`, c + r, sub];
+  }).filter((x) => x[1] > 0));
+
+  barras($("rsManut"), veiculos.map((v) => {
+    const rs = R.filter((x) => x.veiculo_id === v.id);
+    return [`${vehIcon(v)} ${esc(v.nome)}`, rs.reduce((s, x) => s + x.total, 0),
+      `${rs.length} revisão(ões) · ${rs.reduce((s, x) => s + x.itens.length, 0)} item(ns)`, "var(--accent)"];
+  }).filter((x) => x[1] > 0), "Nenhuma revisão neste período.");
+
+  const agrupa = (chaveFn) => { const g = new Map(); A.forEach((a) => { const k = chaveFn(a); const o = g.get(k) || { v: 0, q: 0, n: 0 }; o.v += a.valor_total; o.q += a.quantidade; o.n++; g.set(k, o); }); return g; };
+  barras($("rsPessoa"), [...agrupa((a) => a.motorista)].map(([n, o]) => [esc(curto(n)), o.v, `${o.n} abastecimento(s)`]), "Sem abastecimentos neste período.");
   barras($("rsComb"), [...agrupa((a) => a.combustivel)].map(([c, o]) =>
-    [COMB[c].nome, o.v, `${num(o.q, 1)} ${COMB[c].un} · média ${brl(o.v / o.q)}/${COMB[c].un}`, COMB[c].cor]));
+    [COMB[c].nome, o.v, `${num(o.q, 1)} ${COMB[c].un} · média ${brl(o.v / o.q)}/${COMB[c].un}`, COMB[c].cor]), "Sem abastecimentos neste período.");
 
-  /* desempenho por veículo */
+  /* ficha completa por veículo */
   const tr = trechos();
   $("rsDesemp").innerHTML = veiculos.map((v) => {
     const regs = abast.filter((a) => a.veiculo_id === v.id);
-    const comKm = regs.filter((a) => a.km != null).sort((a, b) => a.km - b.km);
+    const revs = revisoes.filter((r) => r.veiculo_id === v.id);
+    const gComb = regs.reduce((s, a) => s + a.valor_total, 0);
+    const gManut = revs.reduce((s, r) => s + r.total, 0);
+    const l = leituras(v.id);
+    const kmTot = kmRodado(v.id, () => true);
+    let mediaMes = null;
+    if (l.length > 1) {
+      const dias = (new Date(l[l.length - 1].data) - new Date(l[0].data)) / 86400000;
+      if (dias >= 28) mediaMes = kmTot / (dias / 30.44);
+    }
     const meus = tr.filter((t) => t.veiculo_id === v.id);
     const linhas = [];
     for (const c of v.combustiveis) {
@@ -606,17 +1282,24 @@ function renderResumo() {
       if (tc.length) {
         const d = tc.reduce((s, t) => s + t.dist, 0), q = tc.reduce((s, t) => s + t.qtd, 0);
         const ult = tc[tc.length - 1];
-        linhas.push(`<div class="kpi"><b>${num(d / q, 1)} km/${COMB[c].un === "m³" ? "m³" : "l"}</b><span>${COMB[c].nome} · média (último: ${num(ult.dist / ult.qtd, 1)})</span></div>`);
+        linhas.push(kpi(`${num(d / q, 1)} km/${COMB[c].un === "m³" ? "m³" : "l"}`, `${COMB[c].nome} · média (último: ${num(ult.dist / ult.qtd, 1)})`));
       }
     }
-    const custo = meus.length ? meus.reduce((s, t) => s + t.valor, 0) / meus.reduce((s, t) => s + t.dist, 0) : null;
-    const kms = [
-      `<div class="kpi"><b>${custo != null ? brl(custo) : "—"}</b><span>custo por km</span></div>`,
-      `<div class="kpi"><b>${comKm.length ? num(comKm[comKm.length - 1].km, 0) : "—"}</b><span>último km registrado</span></div>`,
+    const custoComb = meus.length ? meus.reduce((s, t) => s + t.valor, 0) / meus.reduce((s, t) => s + t.dist, 0) : null;
+    const ultRev = revs[0];
+    const ks = [
+      kpi(brl(gComb + gManut), "custo geral (comb. + manut.)"),
+      kpi(brl(gManut), `manutenção · ${revs.length} revisão(ões)`),
+      kpi(l.length ? `${num(kmAtual(v.id), 0)}` : "—", "km atual (último registro)"),
+      kpi(kmTot ? `${num(kmTot, 0)} km` : "—", "rodados desde o 1º registro"),
+      kpi(mediaMes != null ? `${num(mediaMes, 0)} km` : "—", "média rodada por mês"),
+      kpi(kmTot ? brl((gComb + gManut) / kmTot) : "—", "custo total por km"),
+      kpi(custoComb != null ? brl(custoComb) : "—", "só combustível por km"),
       ...linhas,
     ];
     return `<div class="card vehcard"><h3>${vehIcon(v)} ${esc(v.nome)}</h3>
-      ${regs.length ? `<div class="kpis">${kms.join("")}</div>` : '<div class="hint">Ainda sem registros.</div>'}
+      ${regs.length || revs.length ? `<div class="kpis">${ks.join("")}</div>` : '<div class="hint">Ainda sem registros.</div>'}
+      ${ultRev ? `<div class="hint" style="margin-top:10px">Última revisão: ${fmtData(ultRev.data)}${ultRev.km != null ? ` aos ${num(ultRev.km, 0)} km` : ""} · ${brl(ultRev.total)}</div>` : ""}
       ${regs.length && !meus.length ? '<div class="hint" style="margin-top:8px">O consumo aparece depois de dois abastecimentos com tanque cheio e km preenchido.</div>' : ""}
     </div>`;
   }).join("");
@@ -631,11 +1314,25 @@ $("btnExport").addEventListener("click", () => {
       num(a.valor_total / a.quantidade, 3), num(a.valor_total, 2), a.km == null ? "" : num(a.km, 1), a.tanque_cheio ? "sim" : "não", a.posto || "", a.obs || ""]
       .map((x) => `"${String(x ?? "").replace(/"/g, '""')}"`).join(";");
   });
-  const blob = new Blob(["﻿" + [cab.join(";"), ...linhas].join("\r\n")], { type: "text/csv;charset=utf-8" });
+  baixarCSV(`combustivel-${hojeISO()}.csv`, [cab.join(";"), ...linhas]);
+});
+function baixarCSV(nome, linhas) {
+  const blob = new Blob(["\ufeff" + linhas.join("\r\n")], { type: "text/csv;charset=utf-8" });
   const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob); a.download = `combustivel-${hojeISO()}.csv`;
+  a.href = URL.createObjectURL(blob); a.download = nome;
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+$("btnExportRev").addEventListener("click", () => {
+  const cab = ["data", "veiculo", "km", "oficina", "quantidade", "descricao", "valor_unit", "subtotal", "total_revisao", "registrado_por", "obs"];
+  const linhas = [];
+  [...revisoes].reverse().forEach((r) => {
+    const v = veiculos.find((x) => x.id === r.veiculo_id);
+    r.itens.forEach((i) => linhas.push([fmtData(r.data), v?.nome, r.km == null ? "" : num(r.km, 1), r.local || "", i.quantidade, i.descricao,
+      num(i.valor_unit, 2), num(i.quantidade * i.valor_unit, 2), num(r.total, 2), r.motorista, r.obs || ""]
+      .map((x) => `"${String(x ?? "").replace(/"/g, '""')}"`).join(";")));
+  });
+  baixarCSV(`revisoes-${hojeISO()}.csv`, [cab.join(";"), ...linhas]);
 });
 $("btnSair").addEventListener("click", async () => {
   if (!confirm("Sair da conta neste celular?")) return;
